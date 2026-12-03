@@ -15,6 +15,7 @@ struct User {
     int color1 = 0;
     int color2 = 3;
     int glowColor = -1;
+    int globalRank = -1;
 };
 
 web::WebFuture search(std::string const& query);

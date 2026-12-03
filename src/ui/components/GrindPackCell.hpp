@@ -152,11 +152,10 @@ private:
         auto viewBtn = Build(ButtonSprite::create("View", "bigFont.fnt", "GJ_button_01.png"))
             .scale(0.7f)
             .intoMenuItem([packInfo] {
-                auto layer = PackBrowserLayer::create(packInfo.title, GJSearchObject::create(SearchType::Type19, fmt::format("{},{},{}", 
+                auto scene = packBrowserScene(packInfo.title, GJSearchObject::create(SearchType::Type19, fmt::format("{},{},{}",
                 packInfo.levels.id1, packInfo.levels.id2, packInfo.levels.id3)));
                 
-                auto scene = CCScene::create();
-                scene->addChild(layer);
+                if (!scene) return;
 
                 auto transition = CCTransitionFade::create(0.5f, scene);
                 CCDirector::sharedDirector()->pushScene(transition);
@@ -172,15 +171,15 @@ private:
                         "Are you sure?",
                         "Do you want to delete this Grind Pack?",
                         "Cancel", "Delete",
-                        [&](auto, bool btn2) {
+                        [self = Ref(this), packId = packInfo.id](auto, bool btn2) {
                             if (btn2) {
                                 auto uPopup = UploadActionPopup::create(nullptr, "Deleting pack...");
                                 uPopup->show();
 
                                 auto uPopupRef = Ref(uPopup);
 
-                                this->m_listener.spawn(
-                                    APIClient::getInstance().deleteGrindPack(packInfo.id),
+                                self->m_listener.spawn(
+                                    APIClient::getInstance().deleteGrindPack(packId),
                                     [uPopupRef](web::WebResponse res) {
                                         if (!uPopupRef) return;
                                         if (!res.ok()) {

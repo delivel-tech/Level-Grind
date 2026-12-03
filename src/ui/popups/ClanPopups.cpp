@@ -150,7 +150,7 @@ bool EarnGPPopup::init(GPWallet const& wallet) {
         "<cp>Finish a whole Grind Pack</c>: +50 GP\n"
         "<cl>Clan weekly tasks</c>: GP for everyone who helped\n"
         "<cj>Clan level</c>: up to +20% GP for members\n"
-        "Up to 400 GP a day from levels.";
+        "Up to 1000 GP a day from levels.";
     auto area = richText(text, 270.f, 0.5f, { 0.f, 1.f });
     area->setPosition({ 10.f, 110.f });
     rules.node->addChild(area);

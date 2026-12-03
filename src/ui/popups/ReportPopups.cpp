@@ -308,6 +308,7 @@ namespace {
 const char* resolutionText(std::string const& r) {
     if (r == "dismiss") return "Dismissed";
     if (r == "resolve") return "Handled";
+    if (r == "reset_clan_name") return "Clan name reset";
     if (r == "reset_name") return "Name/text reset";
     if (r == "ban_pet") return "Pet banned";
     if (r == "remove_clan") return "Clan removed";
@@ -338,7 +339,7 @@ private:
         bool canModerateClan = type == 0 && modType >= 2;
         bool canBanPet = type == 1 && modType >= 2;
         std::string reason = r["reason"].asString().unwrapOrDefault();
-        int buttons = 2 + !reason.empty() + (type != 3) + canViewProfile + canBanPet + (canModerateClan ? 3 : 0);
+        int buttons = 2 + (type == 0) + !reason.empty() + (type != 3) + canViewProfile + canBanPet + (canModerateClan ? 3 : 0);
         float const rowH = 24.f;
         float const listH = buttons * rowH;
         if (!BasePopup::init(240.f, listH + 74.f, "GJ_square01.png")) return false;
@@ -394,6 +395,12 @@ private:
         } else if (type == 0 || type == 1) {
             add(type == 0 ? "Clear description" : "Reset pet name", "GJ_button_02.png", [act] {
                 act("reset_name", "", "Done! Reset.");
+            });
+        }
+        if (type == 0) {
+            add("Reset clan name", "GJ_button_02.png", [act, name] {
+                createQuickPopup("Reset clan name?", fmt::format("Replace the name of <cy>{}</c> with its clan ID?", name),
+                    "Cancel", "Reset", [act](auto, bool yes) { if (yes) act("reset_clan_name", "", "Clan name reset."); });
             });
         }
         if (canBanPet) {

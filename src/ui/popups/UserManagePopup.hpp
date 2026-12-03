@@ -38,6 +38,7 @@ private:
     bool m_petExists = false;
     bool m_petBanned = false;
     bool m_clanBan = false;
+    bool m_rankRestricted = false;
     bool m_lbBan = false;
     TaskHolder<web::WebResponse> m_modTask;
 

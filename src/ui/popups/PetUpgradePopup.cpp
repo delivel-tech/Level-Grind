@@ -103,7 +103,7 @@ void PetUpgradePopup::onUpgradeRarity(CCObject* sender) {
     Ref<PetUpgradePopup> self = this;
 
     m_listener.spawn(
-        auth::post("https://api.delivel.tech/v2/upgrade_pet_rarity", body),
+        auth::post("https://api.delivel.site/v2/upgrade_pet_rarity", body),
         [uPopupRef, self, upgCost](web::WebResponse res) {
             bool ok = res.ok() && res.json() && res.json().unwrap()["ok"].asBool().unwrapOr(false);
             if (ok && uPopupRef) {
@@ -177,7 +177,7 @@ void PetUpgradePopup::onUpgradeLevel(CCObject* sender) {
     Ref<PetUpgradePopup> self = this;
 
     m_listener.spawn(
-        auth::post("https://api.delivel.tech/v2/upgrade_pet_level", body),
+        auth::post("https://api.delivel.site/v2/upgrade_pet_level", body),
         [uPopupRef, self, upgCost](web::WebResponse res) {
             bool ok = res.ok() && res.json() && res.json().unwrap()["ok"].asBool().unwrapOr(false);
             if (ok && uPopupRef) {

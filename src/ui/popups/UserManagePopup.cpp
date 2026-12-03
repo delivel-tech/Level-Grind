@@ -255,6 +255,7 @@ void UserManagePopup::loadModeration() {
         if (!res.ok() || !json) return;
         auto const& v = json.unwrap();
         self->m_clanBan = v["clanBan"].asBool().unwrapOr(false);
+        self->m_rankRestricted = v["rankRestricted"].asBool().unwrapOr(false);
         self->m_lbBan = v["lbBan"].asBool().unwrapOr(false);
         self->buildActions();
     });
@@ -360,6 +361,9 @@ void UserManagePopup::buildActions() {
     }
     row("ban_clan_staff_icon.png"_spr, m_clanBan, [ban, on = !m_clanBan] { ban("clans", on, "Grind Clans"); });
     row("lb_ban_staff_icon.png"_spr, m_lbBan, [ban, on = !m_lbBan] { ban("leaderboards", on, "leaderboards"); });
+
+    if (m_rankRestricted)
+        row("lb_ban_staff_icon.png"_spr, true, [ban] { ban("global_rank", false, "the global rank restriction"); });
 
     for (size_t i = 0; i < items.size(); i += 4) {
         auto line = CCMenu::create();

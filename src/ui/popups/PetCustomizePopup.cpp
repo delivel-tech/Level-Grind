@@ -125,7 +125,7 @@ bool PetCustomisePopup::init(PetManager::PetData petData) {
     auto glowTitle = Build(geode::Label::create("Glow", "bigFont.fnt"))
         .scale(0.4f)
         .parent(columnMenu)
-        .id("colors-title")
+        .id("glow-title")
         .collect();
 
     if (m_rarity == Rarity::Common || m_rarity == Rarity::Rare) {
@@ -133,7 +133,7 @@ bool PetCustomisePopup::init(PetManager::PetData petData) {
             .intoMenuItem([] {
                 FLAlertLayer::create(
                     "Locked!",
-                    "You need <co>Legendary</c> to choose your icon.",
+                    "You need <co>Legendary</c> to customize your glow.",
                     "OK"
                 )->show();
             })

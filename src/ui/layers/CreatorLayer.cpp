@@ -36,6 +36,8 @@
 #include "PetLayer.hpp"
 #include "ClansLayer.hpp"
 #include "../../managers/PetManager.hpp"
+#include "../../managers/GrindClansManager.hpp"
+#include "../../managers/GDUsers.hpp"
 #include "GrindLeaderboardsLayer.hpp"
 #include "../popups/GrindProfilePopup.hpp"
 #include <cue/PlayerIcon.hpp>
@@ -135,6 +137,28 @@ bool CreatorLayer::init() {
 
     auto winSize = CCDirector::sharedDirector()->getWinSize();
 
+#ifndef GEODE_IS_IOS
+    if (auto snow = CCParticleSnow::create()) {
+        snow->setID("new-year-snow");
+        snow->setPosition({winSize.width / 2.f, winSize.height + 4.f});
+        snow->setPosVar({winSize.width / 2.f, 0.f});
+        snow->setAngle(270.f);
+        snow->setAngleVar(10.f);
+        snow->setSpeed(38.f);
+        snow->setSpeedVar(6.f);
+        snow->setGravity({0.f, -2.f});
+        snow->setLife(winSize.height / 32.f + 1.f);
+        snow->setLifeVar(0.f);
+        snow->setEmissionRate(10.f);
+        snow->setStartSize(4.f);
+        snow->setStartSizeVar(1.5f);
+        snow->setStartColor({1.f, 1.f, 1.f, 0.65f});
+        snow->setEndColor({1.f, 1.f, 1.f, 0.f});
+        m_bg->setZOrder(-2);
+        addChild(snow, -1);
+    }
+#endif
+
     auto levelGrindLogo = Build<CCSprite>::create("lg-logo.png"_spr)
         .scale(1.1f)
         .pos({ winSize.width / 2, (winSize.height / 4) * 3.3f + 14.f })
@@ -221,8 +245,8 @@ bool CreatorLayer::init() {
     CCMenuItemSpriteExtra* petCat = nullptr;
     if (!Mod::get()->getSavedValue<bool>("disable-pet")) {
         petCat = Build(petCatSpr)
-            .intoMenuItem([] {
-            if (!consent::guard()) return;
+            .intoMenuItem([this] {
+            if (!rankedFeatureAllowed()) return;
                 PetLayer::create()->open();
             })
             .parent(catMenu)
@@ -258,8 +282,8 @@ bool CreatorLayer::init() {
         .collect();
 
     auto clansCat = Build(CCSprite::createWithSpriteFrameName("clans_cat.png"_spr))
-        .intoMenuItem([] {
-            if (!consent::guard()) return;
+        .intoMenuItem([this] {
+            if (!rankedFeatureAllowed()) return;
             ClansLayer::create()->open();
         })
         .parent(catMenu)
@@ -284,8 +308,8 @@ bool CreatorLayer::init() {
         .collect();
 
     auto leaderboardsCat = Build(CCSprite::createWithSpriteFrameName("leaderboard_cat.png"_spr))
-        .intoMenuItem([] {
-            if (!consent::guard()) return;
+        .intoMenuItem([this] {
+            if (!rankedFeatureAllowed()) return;
             GrindLeaderboardsLayer::create()->open();
         })
         .parent(catMenu)
@@ -323,6 +347,11 @@ void CreatorLayer::onEnterTransitionDidFinish() {
 
 void CreatorLayer::onEnter() {
     BaseLayer::onEnter();
+#ifdef GEODE_IS_DESKTOP
+    m_lastMouse = geode::cocos::getMousePos();
+    m_lastContentX = m_catMenu->getParent()->getPositionX();
+    m_bg->setSpeed(Mod::get()->getSavedValue<float>("background-speed"));
+#endif
     if (m_badgesAsked) {
         Ref<CreatorLayer> self = this;
         badges::refresh([self] {
@@ -332,8 +361,56 @@ void CreatorLayer::onEnter() {
 }
 
 void CreatorLayer::tickBadges(float) {
+    refreshRank();
     this->updateBadges();
 }
+
+#ifdef GEODE_IS_DESKTOP
+void CreatorLayer::resetIdleScroll() {
+    m_idleSeconds = 0.f;
+    if (!m_idleScrolling) return;
+    for (size_t i = 0; i < m_cats.size(); ++i) {
+        m_cats[i]->setPositionX(m_categoryHomeX[i]);
+    }
+    if (m_categoryBar) m_categoryBar->setVisible(true);
+    m_idleOffset = 0.f;
+    m_idleScrolling = false;
+}
+
+void CreatorLayer::onExit() {
+    resetIdleScroll();
+    BaseLayer::onExit();
+}
+
+void CreatorLayer::tickIdleScroll(float dt) {
+    auto mouse = geode::cocos::getMousePos();
+    float contentX = m_catMenu->getParent()->getPositionX();
+    if (mouse.x != m_lastMouse.x || mouse.y != m_lastMouse.y || contentX != m_lastContentX) {
+        m_lastMouse = mouse;
+        m_lastContentX = contentX;
+        resetIdleScroll();
+        return;
+    }
+    if (m_idleSeconds < 20.f) {
+        m_idleSeconds += dt;
+        return;
+    }
+    if (m_bg->getSpeed() <= 0.f || dt <= 0.f) return;
+    if (!m_idleScrolling) {
+        m_idleScrolling = true;
+        if (m_categoryBar) m_categoryBar->setVisible(false);
+    }
+    float speed = m_bg->getSpeed() * m_bg->getTexture()->getContentSize().width / 12.f;
+    m_idleOffset = std::fmod(m_idleOffset + dt * speed, m_cycleWidth);
+    float left = m_catMenu->convertToNodeSpace(convertToWorldSpace({ m_viewportLeft, 0.f })).x;
+    for (size_t i = 0; i < m_cats.size(); ++i) {
+        auto& button = m_cats[i];
+        float start = left - button->getScaledContentWidth() * 0.5f;
+        float x = std::fmod(m_categoryHomeX[i] - start - m_idleOffset, m_cycleWidth);
+        button->setPositionX(start + (x < 0.f ? x + m_cycleWidth : x));
+    }
+}
+#endif
 
 static void enableCascade(CCNode* node) {
     if (auto rgba = typeinfo_cast<CCNodeRGBA*>(node)) rgba->setCascadeColorEnabled(true);
@@ -347,9 +424,69 @@ static void tintTree(CCNode* node, ccColor3B color, bool parentCascades) {
     for (auto child : CCArrayExt<CCNode*>(node->getChildren())) tintTree(child, color, rgba != nullptr);
 }
 
+void CreatorLayer::refreshRank() {
+    auto account = GJAccountManager::get()->m_accountID;
+    auto now = std::chrono::steady_clock::now();
+    if (account != m_rankAccount || !consent::granted()) {
+        m_rankTask.cancel();
+        m_selfBanTask.cancel();
+        m_rankBanSent = false;
+        m_rankPending = false;
+        m_rankAccount = account;
+        m_rank = RankState::Unknown;
+        m_rankRetry = {};
+    }
+    if (!consent::granted() || account <= 0 || m_rankPending || now < m_rankRetry) return;
+    m_rankPending = true;
+    if (m_rank == RankState::Unknown) m_rank = RankState::Checking;
+    WeakRef<CreatorLayer> weak = this;
+    m_rankTask.spawn(gdusers::info(account), [weak, account](web::WebResponse res) {
+        auto self = weak.lock();
+        if (!self || account != GJAccountManager::get()->m_accountID || !consent::granted()) return;
+        self->m_rankPending = false;
+        self->m_rankResponseCode = res.code();
+        auto profile = gdusers::parseInfo(res);
+        bool verified = profile && profile->accountId == account && profile->globalRank >= 0;
+        if (verified) {
+            self->m_rank = profile->globalRank == 0 ? RankState::Unranked : RankState::Ranked;
+            if (profile->globalRank > 0) self->m_rankBanSent = false;
+            else if (!self->m_rankBanSent) {
+                self->m_selfBanTask.spawn(GrindClansManager::post("self_ban_no_rank", GrindClansManager::authBody()), [weak, account](web::WebResponse reply) {
+                    auto layer = weak.lock();
+                    if (!layer || account != GJAccountManager::get()->m_accountID || !consent::granted()) return;
+                    layer->m_rankBanSent = reply.ok();
+                    if (!reply.ok()) layer->m_rankRetry = std::chrono::steady_clock::now() + std::chrono::seconds(20);
+                });
+            }
+        } else if (self->m_rank == RankState::Checking) {
+            self->m_rank = RankState::Unavailable;
+        }
+        self->m_rankRetry = std::chrono::steady_clock::now() + std::chrono::seconds(verified ? 300 : 20);
+        self->applyConsent();
+    });
+}
+bool CreatorLayer::rankedFeatureAllowed() {
+    if (!consent::guard()) return false;
+    refreshRank();
+    if (m_rank == RankState::Ranked) return true;
+    if (m_rank == RankState::Unranked) {
+        createQuickPopup("Global rank required", "Clans, pets and leaderboards unlock when your GD account has a global rank. If your rank has returned, contact staff on Discord to lift the restriction.",
+            "OK", "Discord", [](auto, bool open) { if (open) {
+                if (auto url = Mod::get()->getMetadata().getLinks().getCommunityURL()) web::openLinkInBrowser(*url);
+            }});
+    } else {
+        std::string message = "Checking your Geometry Dash global rank. Please try again in a moment.";
+        if (m_rankAccount <= 0) message = "Sign in to Geometry Dash first.";
+        else if (m_rank == RankState::Unavailable) {
+            message = fmt::format("Could not load your Geometry Dash profile (HTTP {}). Retrying shortly.", m_rankResponseCode);
+        }
+        FLAlertLayer::create("Global rank", message, "OK")->show();
+    }
+    return false;
+}
 void CreatorLayer::applyConsent() {
     ccColor3B const color = consent::granted() ? ccColor3B{ 255, 255, 255 } : ccColor3B{ 180, 180, 180 };
-    auto dim = [color](CCNode* node) {
+    auto dim = [](CCNode* node, ccColor3B color) {
         auto item = typeinfo_cast<CCMenuItemSpriteExtra*>(node);
         if (!item || !item->getNormalImage()) return;
         auto image = item->getNormalImage();
@@ -363,11 +500,11 @@ void CreatorLayer::applyConsent() {
     };
     for (auto const& cat : m_cats) {
         auto id = cat->getID();
-        if (id == "pet-cat" || id == "clans-cat" || id == "calendar-cat" || id == "leaderboards-cat") dim(cat);
+        if (id == "pet-cat" || id == "clans-cat" || id == "calendar-cat" || id == "leaderboards-cat") dim(cat, m_rank == RankState::Unranked && id != "calendar-cat" ? ccc3(110, 110, 110) : color);
     }
     if (auto menu = this->getChildByID("left-side-menu")) {
-        dim(menu->getChildByID("achievements-btn"));
-        dim(menu->getChildByID("grind-profile-btn"));
+        dim(menu->getChildByID("achievements-btn"), color);
+        dim(menu->getChildByID("grind-profile-btn"), color);
     }
 }
 
@@ -478,8 +615,17 @@ bool CreatorLayer::initCategoryScroll(std::initializer_list<CCMenuItemSpriteExtr
         bar->setContentSize({ barThickness, (viewport.width - 2.f * fadeWidth) - 90 });
         bar->setPosition({ centerX(), scroll->getPositionY() - viewport.height / 2.f - 9.f });
         addChild(bar);
+#ifdef GEODE_IS_DESKTOP
+        m_categoryBar = bar;
+#endif
     }
 
+#ifdef GEODE_IS_DESKTOP
+    m_viewportLeft = viewportLeft;
+    m_cycleWidth = std::max(columns * columnStep, viewport.width + columnStep);
+    for (auto const& button : m_cats) m_categoryHomeX.push_back(button->getPositionX());
+    this->schedule(schedule_selector(CreatorLayer::tickIdleScroll));
+#endif
     return true;
 }
 

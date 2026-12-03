@@ -98,7 +98,7 @@ void AddNotePopup::onAddBtn(CCObject* sender) {
     auto uPopupRef = Ref(uPopup);
 
     m_listener.spawn(
-        auth::post("https://api.delivel.tech/v2/new_note", body),
+        auth::post("https://api.delivel.site/v2/new_note", body),
         [uPopupRef](web::WebResponse res) {
             if (!uPopupRef) return;
             if (!res.ok()) {

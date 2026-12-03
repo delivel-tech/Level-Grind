@@ -60,7 +60,7 @@ const char* const kRules =
     "- Don't abuse bugs. If you find one, report it on our Discord.\n\n"
     "### Staff\n\n"
     "- Staff can remove content and ban players from clans, leaderboards or pets when these rules are broken.\n"
-    "- Staff decisions are final, but you can appeal on our [<cb>Discord</c>](https://discord.gg/Vt5gWZyaP) server.\n";
+    "- Staff decisions are final, but you can appeal on our [<cb>Discord</c>](https://discord.gg/tmf5xtCX5y) server.\n";
 
 const char* const kPrivacy =
     "# <cy>Level Grind Privacy Policy</c>\n\n"
@@ -80,7 +80,7 @@ const char* const kPrivacy =
     "- Player lookups go to the GD servers and GDBrowser.\n"
     "- We never sell your data or share it with anyone else.\n\n"
     "### Keeping and deleting\n\n"
-    "Data is kept on the Level Grind server while the feature it belongs to exists. You can withdraw consent at any time in <cy>Settings</c>: the mod stops sending data right away. To have your stored data deleted, contact us on our [<cb>Discord</c>](https://discord.gg/Vt5gWZyaP) server.\n";
+    "Data is kept on the Level Grind server while the feature it belongs to exists. You can withdraw consent at any time in <cy>Settings</c>: the mod stops sending data right away. To have your stored data deleted, contact us on our [<cb>Discord</c>](https://discord.gg/tmf5xtCX5y) server.\n";
 
 const char* const kTerms =
     "# <cy>Summary</c>\n\n"

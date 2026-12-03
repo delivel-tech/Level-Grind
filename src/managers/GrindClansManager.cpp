@@ -47,7 +47,7 @@ GPWallet GrindClansManager::parseWallet(matjson::Value const& v) {
     w.balance = asLL(v["balance"]);
     w.lifetime = asLL(v["lifetime"]);
     w.todayEarned = asI(v["todayEarned"]);
-    w.dailyCap = asI(v["dailyCap"], 400);
+    w.dailyCap = asI(v["dailyCap"], 1000);
     return w;
 }
 

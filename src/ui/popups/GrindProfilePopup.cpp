@@ -63,6 +63,43 @@ CCSprite* fit(CCSprite* spr, float size) {
     return spr;
 }
 
+void addProfileGradient(CCNode* root, int primary, int secondary) {
+    auto gm = GameManager::sharedState();
+    auto first = gm->colorForIdx(primary);
+    auto second = gm->colorForIdx(secondary);
+    auto bounds = root->getContentSize();
+
+    auto addRoundedGradient = [&](float inset, ccColor4B top, ccColor4B bottom) {
+        auto size = bounds - CCSize{ 2.f * inset, 2.f * inset };
+        auto mask = NineSlice::create("square02_small.png");
+        mask->setContentSize(size);
+        mask->setPosition(size / 2.f);
+        auto clip = CCClippingNode::create(mask);
+        clip->setAlphaThreshold(0.05f);
+        clip->setPosition({ inset, inset });
+        auto gradient = CCLayerGradient::create(top, bottom);
+        gradient->setContentSize(size);
+        clip->addChild(gradient);
+        root->addChild(clip, -2);
+    };
+
+    auto highlight = [](ccColor3B c) -> ccColor4B {
+        return { static_cast<GLubyte>((c.r + 510) / 3), static_cast<GLubyte>((c.g + 510) / 3),
+            static_cast<GLubyte>((c.b + 510) / 3), 255 };
+    };
+    auto shaded = [](ccColor3B c) -> ccColor4B {
+        return { static_cast<GLubyte>(c.r * 205 / 255), static_cast<GLubyte>(c.g * 205 / 255),
+            static_cast<GLubyte>(c.b * 205 / 255), 255 };
+    };
+    addRoundedGradient(2.f, highlight(first), highlight(second));
+    addRoundedGradient(5.f, shaded(first), shaded(second));
+
+    auto frame = NineSlice::create("GJ_square07.png");
+    frame->setContentSize(bounds);
+    frame->setPosition(bounds / 2.f);
+    root->addChild(frame, -1);
+}
+
 }
 
 GrindProfilePopup* GrindProfilePopup::create(int accountId, std::string const& username) {
@@ -185,6 +222,12 @@ void GrindProfilePopup::build() {
     float const w = kWidth;
     float const h = kHeight;
 
+    auto mod = Loader::get()->getLoadedMod("bitz.customprofiles");
+    bool themed = mod && m_data.icon > 0;
+    m_bgSprite->setVisible(!themed);
+    if (themed) {
+        addProfileGradient(m_root, m_data.color1, m_data.color2);
+    }
     this->buildHeader(m_root, w, h);
 
     auto menu = CCMenu::create();

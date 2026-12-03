@@ -140,7 +140,7 @@ public:
 
     void performGetToken();
 
-    std::string baseUrl = "https://api.delivel.tech/v2";
+    std::string baseUrl = "https://api.delivel.site/v2";
 };
 
 }

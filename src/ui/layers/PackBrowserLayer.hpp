@@ -1,67 +1,20 @@
+#pragma once
+
 #include <Geode/Geode.hpp>
 #include <Geode/binding/LevelBrowserLayer.hpp>
 
-#include <Geode/modify/LevelBrowserLayer.hpp>
-
-using namespace geode::prelude;
-
 namespace levelgrind {
 
-class PackBrowserLayer : public LevelBrowserLayer {
-public:
-    static PackBrowserLayer* create(std::string name, GJSearchObject* search) {
-        auto ret = new PackBrowserLayer;
-        if (ret && ret->init(name, search)) {
-            ret->autorelease();
-            return ret;
-        }
-        delete ret;
-        return nullptr;
+inline cocos2d::CCScene* packBrowserScene(std::string const& name, GJSearchObject* search) {
+    auto scene = LevelBrowserLayer::scene(search);
+    if (!scene) return nullptr;
+    if (auto title = geode::cast::typeinfo_cast<cocos2d::CCLabelProtocol*>(scene->getChildByIDRecursive("title"))) {
+        title->setString(name.c_str());
     }
-
-    std::string m_name;
-
-private:
-    void updateTitle() {
-        if (auto node = this->getChildByIDRecursive("title")) {
-            if (auto label = typeinfo_cast<CCLabelProtocol*>(node)) {
-                label->setString(m_name.c_str());
-            };
-        }
+    for (auto id : {"refresh-menu", "next-page-menu", "page-menu"}) {
+        if (auto node = scene->getChildByIDRecursive(id)) node->setVisible(false);
     }
-    bool init(std::string name, GJSearchObject* search) {
-        if (!LevelBrowserLayer::init(search)) return false;
-
-        m_name = name;
-        this->updateTitle();
-
-        auto refreshMenu = this->getChildByIDRecursive("refresh-menu");
-        if (!refreshMenu) return true;
-
-        refreshMenu->setVisible(false);
-
-        auto nextPageMenu = this->getChildByIDRecursive("next-page-menu");
-        if (!nextPageMenu) return true;
-
-        nextPageMenu->setVisible(false);
-
-        auto pageMenu = this->getChildByIDRecursive("page-menu");
-        if (!pageMenu) return true;
-
-        pageMenu->setVisible(false);
-
-        return true;
-    }
-};
-
-class $modify(GrindPackBrowserLayer, LevelBrowserLayer) {
-public:
-    std::string getSearchTitle() {
-        if (auto it = typeinfo_cast<PackBrowserLayer*>(this)) {
-            return std::string(it->m_name);
-        }
-        return LevelBrowserLayer::getSearchTitle();
-    }
-};
+    return scene;
+}
 
 }

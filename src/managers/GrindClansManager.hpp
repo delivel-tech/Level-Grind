@@ -18,7 +18,7 @@ struct GPWallet {
     long long balance = 0;
     long long lifetime = 0;
     int todayEarned = 0;
-    int dailyCap = 400;
+    int dailyCap = 1000;
 };
 
 struct ClanInfo {

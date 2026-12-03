@@ -94,7 +94,10 @@ std::optional<User> parseSearch(web::WebResponse const& res) {
 std::optional<User> parseInfo(web::WebResponse const& res) {
     auto str = text(res);
     if (!str) return std::nullopt;
-    return build(fields(*str), 21);
+    auto f = fields(*str);
+    auto user = build(f, 21);
+    if (user) user->globalRank = num(f, 30, -1);
+    return user;
 }
 
 }

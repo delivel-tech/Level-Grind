@@ -74,7 +74,7 @@ void PetRenamePopup::onOKBtn(CCObject* sender) {
     auto self = Ref(this);
 
     m_listener.spawn(
-        auth::post("https://api.delivel.tech/v2/update_pet_name", body),
+        auth::post("https://api.delivel.site/v2/update_pet_name", body),
         [uPopupRef, self](web::WebResponse res) {
             if (!uPopupRef || !self) return;
             if (!res.ok()) {

@@ -92,6 +92,9 @@ void GuidePopup::removePrevious() {
 }
 
 void GuidePopup::addTextArea(std::string text) {
+    if (auto pos = text.find("{discord}"); pos != std::string::npos) {
+        text.replace(pos, 9, Mod::get()->getMetadata().getLinks().getCommunityURL().value_or("https://discord.gg/tmf5xtCX5y"));
+    }
     auto textArea = Build(MDTextArea::create(
         text,
         { 280.f, 160.f }
@@ -326,7 +329,7 @@ bool GuidePopup::initGrindPacksGuide() {
         "# <cf>Grind Packs Guide</c>\n\n"
         "<cf>Grind Packs</c> are collections of 3 levels from the <cp>Level Grind</c> database.\n\n"
         "Featuring both <cy>Classic</c> and <cb>Platformer</c> packs, with new ones being added regularly.\n\n"
-        "Grind Packs are usually added from suggestions in our [<cb>Discord</c>](https://discord.gg/Vt5gWZyaP) server, so consider joining! :D\n"
+        "Grind Packs are usually added from suggestions in our [<cb>Discord</c>]({discord}) server, so consider joining! :D\n"
     );
     addScrollbar(typeinfo_cast<geode::MDTextArea*>(getChildByIDRecursive("md-text-area"))->getScrollLayer());
     
@@ -339,7 +342,7 @@ bool GuidePopup::initCreditsInfoGuide() {
     addTextArea(
         "# <cp>Credits Guide</c>\n\n"
         "These users contribute to <cp>Level Grind</c> in various ways! You can find out more about a specific role by clicking the <cj>**Info Button**</c> next to its title.\n\n"
-        "Have any suggestions or want to report a bug? Join our [<cb>Discord</c>](https://discord.gg/Vt5gWZyaP) server and let us know!\n"
+        "Have any suggestions or want to report a bug? Join our [<cb>Discord</c>]({discord}) server and let us know!\n"
     );
     addScrollbar(typeinfo_cast<geode::MDTextArea*>(getChildByIDRecursive("md-text-area"))->getScrollLayer());
     
@@ -381,7 +384,7 @@ bool GuidePopup::initClansGuidePage() {
         "- <cp>**Grind Packs**</c>: +50 GP for beating all three levels.\n"
         "- <cl>**Clan Weekly Tasks**</c>: GP awarded to every member who helped that week.\n"
         "- <ca>**Achievements**</c>: GP for every achievement you unlock.\n\n"
-        "You can earn up to <cy>400 GP a day</c> from levels. Packs, tasks and achievements do not count toward this limit.\n\n"
+        "You can earn up to <cy>1000 GP a day</c> from levels. Packs, tasks and achievements do not count toward this limit.\n\n"
         "### Clans\n\n"
         "- <cg>**Creating**</c>: Creating a clan costs <cy>300 GP</c>. A new color or emblem costs the leader <cy>50 GP</c>, and at level 30, the leader can submit a custom clan logo that requires admin approval.\n"
         "- <co>**Power**</c>: A clan's power is the GP its members earned while in it. It sets the clan level (up to 30), member slots (20, +2 per level, up to 50), and a GP bonus for everyone (+1% per level, up to +20%).\n"
@@ -454,7 +457,7 @@ bool GuidePopup::initWeeklyAchievementsGuidePage() {
         "# <cy>Weekly Achievements Guide</c>\n\n"
         "Highlighting major achievements from the <cp>Level Grind</c> community! Each week, 3 new accomplishments are chosen for display.\n\n"
         "### How to get featured?\n\n"
-        "Weekly achievements are selected by <cc>Grind Admins</c> from achievements posted in our [<cb>Discord</c>](https://discord.gg/Vt5gWZyaP) server, so consider joining! :D\n"
+        "Weekly achievements are selected by <cc>Grind Admins</c> from achievements posted in our [<cb>Discord</c>]({discord}) server, so consider joining! :D\n"
     );
     addScrollbar(typeinfo_cast<geode::MDTextArea*>(getChildByIDRecursive("md-text-area"))->getScrollLayer());
     
@@ -469,7 +472,7 @@ bool GuidePopup::initHelperSuggestionsGuide() {
         "This tab features levels voted on by our <cg>Helpers</c>! These may eventually be added to the main database if they are considered grindable.\n\n"
         "### Bounty Levels\n\n"
         "If a level stays in this tab for a while without gaining enough votes to be added, it can become a <cy>bounty</c>, indicated by a <cy>gold cell</c>. Bounty levels grant a large GP bonus when completed!\n\n"
-        "Want to suggest a level? Consider joining our [<cb>Discord</c>](https://discord.gg/Vt5gWZyaP) server!\n"
+        "Want to suggest a level? Consider joining our [<cb>Discord</c>]({discord}) server!\n"
     );
     addScrollbar(typeinfo_cast<geode::MDTextArea*>(getChildByIDRecursive("md-text-area"))->getScrollLayer());
     
@@ -501,7 +504,7 @@ bool GuidePopup::initNotesGuidePage() {
         "Our staff team can add notes to levels and lists, pointing out details like <cc>coin</c> locations, tricky timings, difficult sections, or anything else players should know.\n\n"
         "- <cg>**Levels**</c>: When a level has a note attached, press the note button on the left side of the level page to read it.\n"
         "- <cl>**Lists**</c>: Helpers can now also add notes to lists. Look for the note button on the right side of the list page.\n\n"
-        "Want to suggest a note? Consider joining our [<cb>Discord</c>](https://discord.gg/Vt5gWZyaP) server!\n"
+        "Want to suggest a note? Consider joining our [<cb>Discord</c>]({discord}) server!\n"
     );
     addScrollbar(typeinfo_cast<geode::MDTextArea*>(getChildByIDRecursive("md-text-area"))->getScrollLayer());
     
@@ -550,7 +553,7 @@ bool GuidePopup::initHelperRoleGuidePage() {
     addTextArea(
         "# <cg>Helper Role</c>\n\n"
         "<cg>Helpers</c> are an integral part of the <cp>Level Grind</c> mod. They are responsible for voting on whether levels are grind-worthy, providing helpful notes for levels and lists, and more.\n\n"
-        "You can join our [<cb>Discord</c>](https://discord.gg/Vt5gWZyaP) server to learn more about the role and how you can become one too! :)\n"
+        "You can join our [<cb>Discord</c>]({discord}) server to learn more about the role and how you can become one too! :)\n"
     );
     addScrollbar(typeinfo_cast<geode::MDTextArea*>(getChildByIDRecursive("md-text-area"))->getScrollLayer());
     
@@ -586,7 +589,7 @@ bool GuidePopup::initBoosterRoleGuidePage() {
     addGrindLogo();
     addTextArea(
         "# <ca>Booster Role</c>\n\n"
-        "<ca>Boosters</c> help our [<cb>Discord</c>](https://discord.gg/Vt5gWZyaP) server by providing server boosts. Their support is greatly appreciated! :3\n"
+        "<ca>Boosters</c> help our [<cb>Discord</c>]({discord}) server by providing server boosts. Their support is greatly appreciated! :3\n"
     );
     addScrollbar(typeinfo_cast<geode::MDTextArea*>(getChildByIDRecursive("md-text-area"))->getScrollLayer());
     
